@@ -1,0 +1,56 @@
+# Ignore development files
+.env
+.env.local
+.env.development
+.env.test
+
+# Ignore Git
+.git
+.gitignore
+
+# Ignore documentation
+README.md
+*.md
+docs/
+
+# Ignore IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Ignore build artifacts
+jitoflow-backend
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Ignore test files
+*_test.go
+test/
+coverage.txt
+coverage.html
+
+# Ignore temporary files
+tmp/
+temp/
+*.tmp
+*.log
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore CI/CD files
+.github/
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+
+# Ignore Docker files (except Dockerfile)
+docker-compose*.yml
+.dockerignore
+
+# Ignore dependencies (will be downloaded during build)
+vendor/

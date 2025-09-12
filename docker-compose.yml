@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  jitoflow-backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_HOST=0.0.0.0
+      - SERVER_PORT=8080
+      - APP_ENV=development
+      - DEBUG=true
+      - LOG_LEVEL=info
+      
+      # Jupiter API Configuration
+      - JUPITER_BASE_URL=https://quote-api.jup.ag
+      - JUPITER_API_VERSION=v6
+      - JUPITER_TIMEOUT=30s
+      - JUPITER_RETRY_COUNT=3
+      - JUPITER_RETRY_DELAY=1s
+      
+      # Jito Configuration (you need to set these in your .env file)
+      - JITO_BLOCK_ENGINE_URL=https://mainnet.block-engine.jito.wtf
+      - JITO_TIP_ACCOUNT_KEY=${JITO_TIP_ACCOUNT_KEY}
+      - JITO_TIP_AMOUNT=1000
+      - JITO_TIMEOUT=30s
+      - JITO_RETRY_COUNT=3
+      - JITO_RETRY_DELAY=1s
+      
+      # Solana Configuration
+      - SOLANA_RPC_URL=https://api.mainnet-beta.solana.com
+      - SOLANA_WS_URL=wss://api.mainnet-beta.solana.com/
+      - SOLANA_TIMEOUT=30s
+      - SOLANA_COMMITMENT=confirmed
+      
+      # CORS Configuration
+      - CORS_ALLOW_ORIGINS=*
+      - CORS_ALLOW_METHODS=GET,POST,PUT,DELETE,OPTIONS
+      - CORS_ALLOW_HEADERS=Origin,Content-Type,Accept,Authorization
+      - CORS_ALLOW_CREDENTIALS=false
+      - CORS_MAX_AGE=3600
+      
+    env_file:
+      - .env
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Optional: Add a reverse proxy (nginx) for production
+  # nginx:
+  #   image: nginx:alpine
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   volumes:
+  #     - ./nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./ssl:/etc/ssl:ro
+  #   depends_on:
+  #     - jitoflow-backend
+  #   restart: unless-stopped
+
+networks:
+  default:
+    name: jitoflow-network

@@ -13,13 +13,14 @@ Instead of broadcasting transactions to the public RPC pool, JitoFlow wraps user
 
 ## 🏗️ Architecture
 
-The backend follows **Clean Architecture** principles with three main layers:
+The backend follows **Clean Architecture** principles with well-organized layers and centralized application management:
 
 ```
 cmd/                    # Application entry points
 ├── server/            # Main server application
 
 internal/               # Private application code
+├── app/               # Application structure & lifecycle
 ├── config/            # Configuration management
 ├── delivery/          # Delivery layer (HTTP handlers)
 │   └── http/         # HTTP transport
@@ -29,6 +30,22 @@ internal/               # Private application code
 
 pkg/                   # Public packages (reusable)
 ```
+
+### 🎯 Application Structure
+
+The `internal/app` package provides centralized application management:
+
+- **Dependency Injection**: Automatic initialization of all components
+- **Lifecycle Management**: Graceful startup and shutdown
+- **Health Checks**: Built-in application health monitoring
+- **Configuration**: Centralized config loading and validation
+- **Version Management**: Build-time metadata and version info
+
+Key features:
+- Clean separation of concerns
+- Testable architecture
+- Production-ready error handling
+- Graceful shutdown with signal handling
 
 ## 🛠️ Technology Stack
 

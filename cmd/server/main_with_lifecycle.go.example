@@ -1,0 +1,19 @@
+package main
+
+import (
+	"log"
+
+	"jitoflow-backend/internal/app"
+)
+
+// Alternative main function using lifecycle management
+// To use this version, rename this file to main.go and rename the current main.go to something else
+func main() {
+	// Print version information
+	app.PrintVersion()
+
+	// Run application with lifecycle management (graceful shutdown)
+	if err := app.RunWithLifecycle(); err != nil {
+		log.Fatalf("Application failed: %v", err)
+	}
+}

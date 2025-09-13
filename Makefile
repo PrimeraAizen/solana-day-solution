@@ -18,7 +18,7 @@ setup: ## Set up development environment
 	@echo "Setting up development environment..."
 	go mod download
 	go mod tidy
-	cp env.example .env
+	cp .env.example .env
 	@echo "✅ Setup complete! Please edit .env file with your configuration."
 
 .PHONY: run

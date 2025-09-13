@@ -153,6 +153,78 @@ dev: setup run ## Set up and run development environment
 .PHONY: all
 all: clean deps fmt vet lint test build ## Run complete build pipeline
 
+##@ Full Stack Development
+.PHONY: setup-all
+setup-all: setup setup-frontend ## Set up both backend and frontend
+	@echo "✅ Full stack setup complete!"
+
+.PHONY: setup-frontend
+setup-frontend: ## Set up frontend development environment
+	@echo "Setting up frontend environment..."
+	@if [ ! -d "jitoflow-frontend/node_modules" ]; then \
+		cd jitoflow-frontend && npm install; \
+	fi
+	@if [ ! -f "jitoflow-frontend/.env.local" ]; then \
+		cd jitoflow-frontend && cp env.example .env.local; \
+	fi
+	@echo "✅ Frontend setup complete!"
+
+.PHONY: install-frontend
+install-frontend: ## Install frontend dependencies
+	@echo "Installing frontend dependencies..."
+	cd jitoflow-frontend && npm install
+	@echo "✅ Frontend dependencies installed"
+
+.PHONY: run-frontend
+run-frontend: ## Run frontend development server
+	@echo "Starting frontend development server..."
+	cd jitoflow-frontend && npm run dev
+
+.PHONY: build-frontend
+build-frontend: ## Build frontend for production
+	@echo "Building frontend..."
+	cd jitoflow-frontend && npm run build
+	@echo "✅ Frontend built successfully"
+
+.PHONY: run-fullstack
+run-fullstack: ## Run both backend and frontend concurrently
+	@./scripts/dev.sh
+
+.PHONY: start
+start: run-fullstack ## Alias for run-fullstack (short command)
+
+.PHONY: dev-fullstack
+dev-fullstack: setup-all run-fullstack ## Set up and run full stack development environment
+
+.PHONY: stop-all
+stop-all: ## Stop all running services
+	@echo "Stopping all services..."
+	@pkill -f "go run ./cmd/server" 2>/dev/null || true
+	@pkill -f "next dev" 2>/dev/null || true
+	@pkill -f "jitoflow-backend" 2>/dev/null || true
+	@echo "✅ All services stopped"
+
+.PHONY: clean-all
+clean-all: clean ## Clean all build artifacts (backend and frontend)
+	@echo "Cleaning frontend artifacts..."
+	@if [ -d "jitoflow-frontend/.next" ]; then \
+		cd jitoflow-frontend && rm -rf .next; \
+	fi
+	@if [ -d "jitoflow-frontend/out" ]; then \
+		cd jitoflow-frontend && rm -rf out; \
+	fi
+	@echo "✅ All artifacts cleaned"
+
+.PHONY: test-all
+test-all: test ## Run tests for both backend and frontend
+	@echo "Running frontend tests..."
+	cd jitoflow-frontend && npm run type-check
+	@echo "✅ All tests completed"
+
+.PHONY: build-all
+build-all: build build-frontend ## Build both backend and frontend
+	@echo "✅ Full stack build complete!"
+
 ##@ Information
 .PHONY: version
 version: ## Show version information
@@ -162,12 +234,25 @@ version: ## Show version information
 
 .PHONY: status
 status: ## Show project status
-	@echo "Project: JitoFlow DEX Aggregator Backend"
-	@echo "Binary: $(BINARY_NAME)"
+	@echo "Project: JitoFlow DEX Aggregator"
+	@echo "Backend Binary: $(BINARY_NAME)"
 	@echo "Docker Image: $(DOCKER_IMAGE):$(DOCKER_TAG)"
 	@echo "Go Version: $(GO_VERSION)"
 	@echo ""
-	@echo "Quick Start:"
-	@echo "1. make setup    # Set up environment"
-	@echo "2. make run      # Run locally"
-	@echo "3. make docker-compose-up  # Run with Docker"
+	@echo "🚀 Full Stack Quick Start:"
+	@echo "1. make setup-all           # Set up both backend and frontend"
+	@echo "2. make start               # Run both services (alias for run-fullstack)"
+	@echo "3. Open http://localhost:3000 in your browser"
+	@echo ""
+	@echo "📋 Full Stack Commands:"
+	@echo "- make start                # Start both services (recommended)"
+	@echo "- make run-fullstack        # Start both services (full name)"
+	@echo "- make dev-fullstack        # Setup and start both services"
+	@echo "- make stop-all             # Stop all services"
+	@echo "- make setup-all            # Set up both environments"
+	@echo "- make build-all            # Build both projects"
+	@echo "- make clean-all            # Clean all artifacts"
+	@echo ""
+	@echo "📋 Individual Commands:"
+	@echo "- make run                  # Backend only (port 8080)"
+	@echo "- make run-frontend         # Frontend only (port 3000)"

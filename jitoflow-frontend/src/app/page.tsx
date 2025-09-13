@@ -64,7 +64,7 @@ export default function HomePage() {
                 Why Choose JitoFlow?
               </h3>
             </div>
-            
+
             <div className="grid md:grid-cols-3 gap-8">
               <div className="text-center p-6 bg-white rounded-xl shadow-sm">
                 <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
